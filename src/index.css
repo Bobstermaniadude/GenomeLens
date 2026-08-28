@@ -1,1 +1,191 @@
 @import "tailwindcss";
+
+/* Dark mode is a one-class swap later — tokens are structured for it now. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ——— semantic tokens (light is the design target) ——— */
+:root {
+  --gl-paper: #f2f4f6;
+  --gl-panel: #fcfdfd;
+  --gl-panel2: #f4f6f8;
+  --gl-ink: #161c23;
+  --gl-ink2: #3d4753;
+  --gl-mute: #66717f;
+  --gl-faint: #949dab;
+  --gl-line: #dfe4ea;
+  --gl-line2: #c5ced7;
+
+  --gl-accent: #0e7490;
+  --gl-accent-deep: #0a586e;
+  --gl-accent-soft: #e3f1f4;
+
+  --gl-good: #2c8a5f;
+  --gl-warn: #9c6b14;
+  --gl-bad: #b3453f;
+
+  /* track identity palette — meaning lives inside tracks, not chrome */
+  --gl-t-gene: #3b6bc9;
+  --gl-t-var: #2c9a66;
+  --gl-t-path: #c64541;
+  --gl-t-cons: #6a5cbf;
+  --gl-t-reg: #d97e32;
+  --gl-t-exp: #b78a24;
+  --gl-t-user: #23292f;
+}
+
+.dark {
+  --gl-paper: #0f1419;
+  --gl-panel: #161d24;
+  --gl-panel2: #1b232c;
+  --gl-ink: #e6ebf1;
+  --gl-ink2: #b3bec9;
+  --gl-mute: #8b96a3;
+  --gl-faint: #636f7d;
+  --gl-line: #232c36;
+  --gl-line2: #35424f;
+  --gl-accent: #3ba3bf;
+  --gl-accent-deep: #85c9db;
+  --gl-accent-soft: #12333d;
+  --gl-good: #4caf82;
+  --gl-warn: #c99a3f;
+  --gl-bad: #d4716c;
+}
+
+@theme inline {
+  --color-paper: var(--gl-paper);
+  --color-panel: var(--gl-panel);
+  --color-panel2: var(--gl-panel2);
+  --color-ink: var(--gl-ink);
+  --color-ink2: var(--gl-ink2);
+  --color-mute: var(--gl-mute);
+  --color-faint: var(--gl-faint);
+  --color-line: var(--gl-line);
+  --color-line2: var(--gl-line2);
+  --color-accent: var(--gl-accent);
+  --color-accent-deep: var(--gl-accent-deep);
+  --color-accent-soft: var(--gl-accent-soft);
+  --color-good: var(--gl-good);
+  --color-warn: var(--gl-warn);
+  --color-bad: var(--gl-bad);
+
+  --color-t-gene: var(--gl-t-gene);
+  --color-t-var: var(--gl-t-var);
+  --color-t-path: var(--gl-t-path);
+  --color-t-cons: var(--gl-t-cons);
+  --color-t-reg: var(--gl-t-reg);
+  --color-t-exp: var(--gl-t-exp);
+  --color-t-user: var(--gl-t-user);
+}
+
+@theme {
+  --font-display: "Archivo", "IBM Plex Sans", system-ui, sans-serif;
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  background-color: var(--gl-paper);
+  /* quiet instrument grid — depth without decoration */
+  background-image:
+    linear-gradient(var(--gl-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--gl-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  background-position: center top;
+  color: var(--gl-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(14, 116, 144, 0.18);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gl-accent);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--gl-line2) transparent;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* IGV embeds its own fonts/colors; keep its popover legible on our panels */
+.igv-container {
+  font-family: var(--font-sans);
+}
+
+/* ——— restrained state-change motion only ——— */
+@keyframes gl-slide-in-r {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gl-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes gl-load {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(360%);
+  }
+}
+
+.anim-panel {
+  animation: gl-slide-in-r 160ms cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.anim-pop {
+  animation: gl-pop 120ms ease-out;
+}
+
+.anim-load {
+  animation: gl-load 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-panel,
+  .anim-pop,
+  .anim-load {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
